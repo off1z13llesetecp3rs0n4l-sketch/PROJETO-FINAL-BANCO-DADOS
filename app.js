@@ -25,7 +25,7 @@ async function carregarCategorias() {
 function renderizarLista() {
     lista.innerHTML = ''
     if (categorias.length === 0) {
-        lista.innerHTML = '<li class="lista-vazia">Nenhuma categoria cadastrada!</li>'
+        lista.innerHTML = '<li class="lista-vazia">Nenhum produto cadastrado!</li>'
         return
     }
     for (const categoria of categorias) {
