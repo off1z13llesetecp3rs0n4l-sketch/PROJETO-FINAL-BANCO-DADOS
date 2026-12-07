@@ -7,7 +7,47 @@ const path = require('path')
 const { executarQueryNeon } = require('./script_db_quantum.js')
 
 const PORTA = process.env.PORT || 3001
-const LIMITE_TELEFONE = 17
+const LIMITE_TELEFONE = 20
+const LIMITE_CPF = 20
+
+function cpfValido(valor) {
+    const cpf = String(valor || '').replace(/\D/g, '')
+    if (cpf.length !== 11) return false
+    if (/^(\d)\1{10}$/.test(cpf)) return false
+
+    let soma = 0
+    for (let i = 0; i < 9; i++) {
+        soma += Number(cpf[i]) * (10 - i)
+    }
+    let resto = (soma * 10) % 11
+    if (resto === 10 || resto === 11) resto = 0
+    if (resto !== Number(cpf[9])) return false
+
+    soma = 0
+    for (let i = 0; i < 10; i++) {
+        soma += Number(cpf[i]) * (11 - i)
+    }
+    resto = (soma * 10) % 11
+    if (resto === 10 || resto === 11) resto = 0
+    if (resto !== Number(cpf[10])) return false
+
+    return true
+}
+
+function documentoClienteValido(valor) {
+    const digitos = String(valor || '').replace(/\D/g, '')
+    if (digitos.length === 11) {
+        return cpfValido(valor)
+    }
+    if (digitos.length < 4 || digitos.length > 18) return false
+    if (/^(\d)\1+$/.test(digitos)) return false
+    return true
+}
+
+function telefoneClienteValido(valor) {
+    const digitos = String(valor || '').replace(/\D/g, '')
+    return digitos.length >= 4 && digitos.length <= 15
+}
 
 const arquivos = {
     '/': { arquivo: 'index.html', tipo: 'text/html; charset=utf-8' },
@@ -198,10 +238,14 @@ const servidor = http.createServer(async (req, res) => {
         if (!nome) return responderJSON(res, 400, { erro: 'Informe o nome do cliente' })
         if (!email) return responderJSON(res, 400, { erro: 'Informe o e-mail do cliente' })
         if (!telefone) return responderJSON(res, 400, { erro: 'Informe o telefone do cliente' })
-        if (telefone.length > LIMITE_TELEFONE) {
-            return responderJSON(res, 400, { erro: `O telefone não pode exceder ${LIMITE_TELEFONE} caracteres` })
+        if (telefone.length > LIMITE_TELEFONE || !telefoneClienteValido(telefone)) {
+            return responderJSON(res, 400, { erro: `Telefone inválido ou excede ${LIMITE_TELEFONE} caracteres` })
         }
         if (!cpf) return responderJSON(res, 400, { erro: 'Informe o CPF do cliente' })
+        if (cpf.length > LIMITE_CPF) {
+            return responderJSON(res, 400, { erro: `O CPF não pode exceder ${LIMITE_CPF} caracteres` })
+        }
+        if (!documentoClienteValido(cpf)) return responderJSON(res, 400, { erro: 'CPF ou documento inválido' })
 
         const linhas = await executarQueryNeon(
             'INSERT INTO cliente (nome, email, telefone, cpf) VALUES ($1, $2, $3, $4) RETURNING *',
@@ -225,10 +269,14 @@ const servidor = http.createServer(async (req, res) => {
         if (!nome) return responderJSON(res, 400, { erro: 'Informe o nome do cliente' })
         if (!email) return responderJSON(res, 400, { erro: 'Informe o e-mail do cliente' })
         if (!telefone) return responderJSON(res, 400, { erro: 'Informe o telefone do cliente' })
-        if (telefone.length > LIMITE_TELEFONE) {
-            return responderJSON(res, 400, { erro: `O telefone não pode exceder ${LIMITE_TELEFONE} caracteres` })
+        if (telefone.length > LIMITE_TELEFONE || !telefoneClienteValido(telefone)) {
+            return responderJSON(res, 400, { erro: `Telefone inválido ou excede ${LIMITE_TELEFONE} caracteres` })
         }
         if (!cpf) return responderJSON(res, 400, { erro: 'Informe o CPF do cliente' })
+        if (cpf.length > LIMITE_CPF) {
+            return responderJSON(res, 400, { erro: `O CPF não pode exceder ${LIMITE_CPF} caracteres` })
+        }
+        if (!documentoClienteValido(cpf)) return responderJSON(res, 400, { erro: 'CPF ou documento inválido' })
 
         const linhas = await executarQueryNeon(
             'UPDATE cliente SET nome = $1, email = $2, telefone = $3, cpf = $4 WHERE id_cliente = $5 RETURNING *',

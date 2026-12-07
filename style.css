@@ -95,7 +95,7 @@ body {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
-    align-items: center;
+    align-items: start;
 }
 
 .form-categoria input,
@@ -126,6 +126,52 @@ body {
 .input-edicao {
     border-radius: 8px;
     padding: 9px 12px;
+}
+
+/* Seleção de país para telefone e CPF/documento */
+.campo-grupo-pais {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.seletor-pais {
+    width: 100%;
+    min-width: 0;
+    padding: 11px 16px;
+    border: 1px solid #dde3ec;
+    border-radius: 999px;
+    background-color: #f7f9fc;
+    color: #1a1a1a;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: Arial, Helvetica, sans-serif;
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+}
+
+.seletor-pais:hover {
+    background-color: #ffffff;
+    border-color: #b8c7dc;
+}
+
+.seletor-pais:focus {
+    background-color: #ffffff;
+    border-color: #1f6fe0;
+    box-shadow: 0 0 0 3px rgba(31, 111, 224, 0.15);
+}
+
+.categoria-item-edicao .seletor-pais {
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 13px;
+}
+
+.campo-grupo-pais .mensagem {
+    margin-top: 0;
+    padding-left: 4px;
 }
 
 .buttonDiv {
