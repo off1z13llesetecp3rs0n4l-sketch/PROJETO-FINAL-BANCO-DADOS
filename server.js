@@ -161,8 +161,12 @@ const servidor = http.createServer(async (req, res) => {
     if (req.method === 'GET') {
         const rota = arquivos[url.pathname]
         if (rota) {
-            const caminho = path.join(__dirname, rota.arquivo)
-            if (!fs.existsSync(caminho)) return responderJSON(res, 404, { erro: 'Arquivo não encontrado' })
+            const candidatos = [
+                path.join(__dirname, rota.arquivo),
+                path.join(process.cwd(), rota.arquivo)
+            ]
+            const caminho = candidatos.find(p => fs.existsSync(p))
+            if (!caminho) return responderJSON(res, 404, { erro: 'Arquivo não encontrado' })
             res.writeHead(200, { 'Content-Type': rota.tipo })
             return fs.createReadStream(caminho).pipe(res)
         }
