@@ -132,8 +132,27 @@ body {
 .campo-grupo-pais {
     display: flex;
     flex-direction: column;
+    align-items: stretch;
     gap: 8px;
     min-width: 0;
+}
+
+.campo-grupo-pais > * {
+    order: initial;
+}
+
+.campo-grupo-pais .seletor-pais {
+    order: 1;
+}
+
+.campo-grupo-pais input {
+    order: 2;
+}
+
+.campo-grupo-pais .mensagem {
+    order: 3;
+    margin-top: 0;
+    padding-left: 4px;
 }
 
 .seletor-pais {
@@ -167,11 +186,6 @@ body {
     border-radius: 8px;
     padding: 9px 12px;
     font-size: 13px;
-}
-
-.campo-grupo-pais .mensagem {
-    margin-top: 0;
-    padding-left: 4px;
 }
 
 .buttonDiv {
