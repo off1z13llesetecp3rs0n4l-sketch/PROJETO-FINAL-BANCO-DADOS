@@ -194,6 +194,7 @@ function criarItemVisualizacao(cliente) {
     btnEditar.className = 'btn btn-editar'
     btnEditar.addEventListener('click', () => {
         idEmEdicao = cliente.id_cliente
+        mostrarMensagem('')
         renderizarLista()
     })
 
@@ -208,6 +209,23 @@ function criarItemVisualizacao(cliente) {
     acoes.append(btnEditar, btnExcluir)
     item.append(info, acoes)
     return item
+}
+
+function criarBlocoCampoEdicao(rotulo, inputEl, avisoEl = null) {
+    const bloco = document.createElement('div')
+    bloco.className = 'campo-grupo-pais'
+
+    const label = document.createElement('span')
+    label.textContent = rotulo
+    label.style.fontSize = '12px'
+    label.style.fontWeight = '700'
+    label.style.color = '#1452b0'
+
+    bloco.append(label, inputEl)
+    if (avisoEl) {
+        bloco.append(avisoEl)
+    }
+    return bloco
 }
 
 function criarItemEdicao(cliente) {
@@ -269,6 +287,7 @@ function criarItemEdicao(cliente) {
 
     const cancelarEdicao = () => {
         idEmEdicao = null
+        mostrarMensagem('')
         renderizarLista()
     }
 
@@ -299,13 +318,12 @@ function criarItemEdicao(cliente) {
     const acoes = document.createElement('div')
     acoes.className = 'categoria-acoes'
     acoes.append(btnSalvar, btnCancelar)
+
     item.append(
-        inputNome,
-        inputEmail,
-        inputTelefone,
-        avisoEdicaoTelefone,
-        inputCpf,
-        avisoEdicaoCpf,
+        criarBlocoCampoEdicao('Nome', inputNome),
+        criarBlocoCampoEdicao('E-mail', inputEmail),
+        criarBlocoCampoEdicao('Telefone', inputTelefone, avisoEdicaoTelefone),
+        criarBlocoCampoEdicao('CPF', inputCpf, avisoEdicaoCpf),
         acoes
     )
     inputNome.focus()
