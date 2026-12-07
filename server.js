@@ -7,13 +7,16 @@ const path = require('path')
 const { executarQueryNeon } = require('./script_db_quantum.js')
 
 const PORTA = process.env.PORT || 3001
+
 const arquivos = {
     '/': { arquivo: 'index.html', tipo: 'text/html; charset=utf-8' },
     '/index.html': { arquivo: 'index.html', tipo: 'text/html; charset=utf-8' },
     '/app.js': { arquivo: 'app.js', tipo: 'text/javascript; charset=utf-8' },
     '/style.css': { arquivo: 'style.css', tipo: 'text/css; charset=utf-8' },
     '/produtos.html': { arquivo: 'produtos.html', tipo: 'text/html; charset=utf-8' },
-    '/produtos.js': { arquivo: 'produtos.js', tipo: 'text/javascript; charset=utf-8' }
+    '/produtos.js': { arquivo: 'produtos.js', tipo: 'text/javascript; charset=utf-8' },
+    '/clientes.html': { arquivo: 'clientes.html', tipo: 'text/html; charset=utf-8' },
+    '/clientes.js': { arquivo: 'clientes.js', tipo: 'text/javascript; charset=utf-8' }
 }
 
 function responderJSON(res, status, dados) {
@@ -32,46 +35,63 @@ function lerCorpo(req) {
             }
         })
         req.on('end', () => {
-            try { resolve(JSON.parse(corpo || '{}')) }
-            catch (erro) { reject(erro) }
+            try {
+                resolve(JSON.parse(corpo || '{}'))
+            } catch (erro) {
+                reject(erro)
+            }
         })
         req.on('error', reject)
     })
 }
 
+async function lerJSONComSeguranca(req, res) {
+    try {
+        return await lerCorpo(req)
+    } catch {
+        responderJSON(res, 400, { erro: 'JSON inválido' })
+        return null
+    }
+}
+
 const servidor = http.createServer(async (req, res) => {
     const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`)
+    const caminhoUrl = url.pathname
 
     // --- ROTAS DE CATEGORIAS ---
-    if (url.pathname === '/api/categorias' && req.method === 'GET') {
+    if (caminhoUrl === '/api/categorias' && req.method === 'GET') {
         const linhas = await executarQueryNeon('SELECT * FROM categoria ORDER BY id_categoria')
         if (linhas === null) return responderJSON(res, 500, { erro: 'Falha ao consultar o banco' })
         return responderJSON(res, 200, linhas)
     }
 
-    if (url.pathname === '/api/categorias' && req.method === 'POST') {
-        let corpo
-        try { corpo = await lerCorpo(req) }
-        catch { return responderJSON(res, 400, { erro: 'JSON inválido' }) }
+    if (caminhoUrl === '/api/categorias' && req.method === 'POST') {
+        const corpo = await lerJSONComSeguranca(req, res)
+        if (!corpo) return
+
         const descricao = String(corpo.descricao || '').trim()
         if (!descricao) return responderJSON(res, 400, { erro: 'Informe a descrição' })
+
         const linhas = await executarQueryNeon(
-            'INSERT INTO categoria (descricao) VALUES ($1) RETURNING *', [descricao]
+            'INSERT INTO categoria (descricao) VALUES ($1) RETURNING *',
+            [descricao]
         )
         if (linhas === null) return responderJSON(res, 500, { erro: 'Falha ao inserir no banco' })
         return responderJSON(res, 201, linhas[0])
     }
 
-    const correspondenciaCategoria = url.pathname.match(/^\/api\/categorias\/(\d+)$/)
+    const correspondenciaCategoria = caminhoUrl.match(/^\/api\/categorias\/(\d+)$/)
     if (correspondenciaCategoria && req.method === 'PUT') {
-        let corpo
-        try { corpo = await lerCorpo(req) }
-        catch { return responderJSON(res, 400, { erro: 'JSON inválido' }) }
+        const corpo = await lerJSONComSeguranca(req, res)
+        if (!corpo) return
+
         const id = Number(correspondenciaCategoria[1])
         const descricao = String(corpo.descricao || '').trim()
         if (!descricao) return responderJSON(res, 400, { erro: 'Informe a descrição' })
+
         const linhas = await executarQueryNeon(
-            'UPDATE categoria SET descricao = $1 WHERE id_categoria = $2 RETURNING *', [descricao, id]
+            'UPDATE categoria SET descricao = $1 WHERE id_categoria = $2 RETURNING *',
+            [descricao, id]
         )
         if (linhas === null) return responderJSON(res, 500, { erro: 'Falha ao atualizar no banco' })
         if (linhas.length === 0) return responderJSON(res, 404, { erro: 'Categoria não encontrada' })
@@ -81,7 +101,8 @@ const servidor = http.createServer(async (req, res) => {
     if (correspondenciaCategoria && req.method === 'DELETE') {
         const id = Number(correspondenciaCategoria[1])
         const linhas = await executarQueryNeon(
-            'DELETE FROM categoria WHERE id_categoria = $1 RETURNING *', [id]
+            'DELETE FROM categoria WHERE id_categoria = $1 RETURNING *',
+            [id]
         )
         if (linhas === null) return responderJSON(res, 500, { erro: 'Falha ao excluir no banco' })
         if (linhas.length === 0) return responderJSON(res, 404, { erro: 'Categoria não encontrada' })
@@ -89,7 +110,7 @@ const servidor = http.createServer(async (req, res) => {
     }
 
     // --- ROTAS DE PRODUTOS ---
-    if (url.pathname === '/api/produtos' && req.method === 'GET') {
+    if (caminhoUrl === '/api/produtos' && req.method === 'GET') {
         const linhas = await executarQueryNeon(
             'SELECT id_produto, nome, validade, preco, descricao FROM produto ORDER BY id_produto DESC'
         )
@@ -97,10 +118,9 @@ const servidor = http.createServer(async (req, res) => {
         return responderJSON(res, 200, linhas)
     }
 
-    if (url.pathname === '/api/produtos' && req.method === 'POST') {
-        let corpo
-        try { corpo = await lerCorpo(req) }
-        catch { return responderJSON(res, 400, { erro: 'JSON inválido' }) }
+    if (caminhoUrl === '/api/produtos' && req.method === 'POST') {
+        const corpo = await lerJSONComSeguranca(req, res)
+        if (!corpo) return
 
         const nome = String(corpo.nome || '').trim()
         const validade = String(corpo.validade || '').trim()
@@ -120,11 +140,10 @@ const servidor = http.createServer(async (req, res) => {
         return responderJSON(res, 201, linhas[0])
     }
 
-    const correspondenciaProduto = url.pathname.match(/^\/api\/produtos\/(\d+)$/)
+    const correspondenciaProduto = caminhoUrl.match(/^\/api\/produtos\/(\d+)$/)
     if (correspondenciaProduto && req.method === 'PUT') {
-        let corpo
-        try { corpo = await lerCorpo(req) }
-        catch { return responderJSON(res, 400, { erro: 'JSON inválido' }) }
+        const corpo = await lerJSONComSeguranca(req, res)
+        if (!corpo) return
 
         const id = Number(correspondenciaProduto[1])
         const nome = String(corpo.nome || '').trim()
@@ -157,16 +176,85 @@ const servidor = http.createServer(async (req, res) => {
         return responderJSON(res, 200, linhas[0])
     }
 
+    // --- ROTAS DE CLIENTES ---
+    if (caminhoUrl === '/api/clientes' && req.method === 'GET') {
+        const linhas = await executarQueryNeon(
+            'SELECT id_cliente, nome, email, telefone, cpf FROM cliente ORDER BY id_cliente DESC'
+        )
+        if (linhas === null) return responderJSON(res, 500, { erro: 'Falha ao consultar os clientes' })
+        return responderJSON(res, 200, linhas)
+    }
+
+    if (caminhoUrl === '/api/clientes' && req.method === 'POST') {
+        const corpo = await lerJSONComSeguranca(req, res)
+        if (!corpo) return
+
+        const nome = String(corpo.nome || '').trim()
+        const email = String(corpo.email || '').trim()
+        const telefone = String(corpo.telefone || '').trim()
+        const cpf = String(corpo.cpf || '').trim()
+
+        if (!nome) return responderJSON(res, 400, { erro: 'Informe o nome do cliente' })
+        if (!email) return responderJSON(res, 400, { erro: 'Informe o e-mail do cliente' })
+        if (!telefone) return responderJSON(res, 400, { erro: 'Informe o telefone do cliente' })
+        if (!cpf) return responderJSON(res, 400, { erro: 'Informe o CPF do cliente' })
+
+        const linhas = await executarQueryNeon(
+            'INSERT INTO cliente (nome, email, telefone, cpf) VALUES ($1, $2, $3, $4) RETURNING *',
+            [nome, email, telefone, cpf]
+        )
+        if (linhas === null) return responderJSON(res, 500, { erro: 'Falha ao inserir cliente no banco' })
+        return responderJSON(res, 201, linhas[0])
+    }
+
+    const correspondenciaCliente = caminhoUrl.match(/^\/api\/clientes\/(\d+)$/)
+    if (correspondenciaCliente && req.method === 'PUT') {
+        const corpo = await lerJSONComSeguranca(req, res)
+        if (!corpo) return
+
+        const id = Number(correspondenciaCliente[1])
+        const nome = String(corpo.nome || '').trim()
+        const email = String(corpo.email || '').trim()
+        const telefone = String(corpo.telefone || '').trim()
+        const cpf = String(corpo.cpf || '').trim()
+
+        if (!nome) return responderJSON(res, 400, { erro: 'Informe o nome do cliente' })
+        if (!email) return responderJSON(res, 400, { erro: 'Informe o e-mail do cliente' })
+        if (!telefone) return responderJSON(res, 400, { erro: 'Informe o telefone do cliente' })
+        if (!cpf) return responderJSON(res, 400, { erro: 'Informe o CPF do cliente' })
+
+        const linhas = await executarQueryNeon(
+            'UPDATE cliente SET nome = $1, email = $2, telefone = $3, cpf = $4 WHERE id_cliente = $5 RETURNING *',
+            [nome, email, telefone, cpf, id]
+        )
+        if (linhas === null) return responderJSON(res, 500, { erro: 'Falha ao atualizar cliente no banco' })
+        if (linhas.length === 0) return responderJSON(res, 404, { erro: 'Cliente não encontrado' })
+        return responderJSON(res, 200, linhas[0])
+    }
+
+    if (correspondenciaCliente && req.method === 'DELETE') {
+        const id = Number(correspondenciaCliente[1])
+        const linhas = await executarQueryNeon(
+            'DELETE FROM cliente WHERE id_cliente = $1 RETURNING *',
+            [id]
+        )
+        if (linhas === null) return responderJSON(res, 500, { erro: 'Falha ao excluir cliente no banco' })
+        if (linhas.length === 0) return responderJSON(res, 404, { erro: 'Cliente não encontrado' })
+        return responderJSON(res, 200, linhas[0])
+    }
+
     // --- ARQUIVOS ESTÁTICOS ---
     if (req.method === 'GET') {
-        const rota = arquivos[url.pathname]
+        const rota = arquivos[caminhoUrl]
         if (rota) {
             const candidatos = [
                 path.join(__dirname, rota.arquivo),
                 path.join(process.cwd(), rota.arquivo)
             ]
             const caminho = candidatos.find(p => fs.existsSync(p))
-            if (!caminho) return responderJSON(res, 404, { erro: 'Arquivo não encontrado' })
+            if (!caminho) {
+                return responderJSON(res, 404, { erro: 'Arquivo não encontrado' })
+            }
             res.writeHead(200, { 'Content-Type': rota.tipo })
             return fs.createReadStream(caminho).pipe(res)
         }

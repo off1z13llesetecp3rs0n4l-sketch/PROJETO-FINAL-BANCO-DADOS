@@ -1,4 +1,6 @@
-* {
+*,
+*::before,
+*::after {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
@@ -23,46 +25,52 @@ body {
 
 .card {
     width: 100%;
-    max-width: 640px;
-    background: #fff;
+    max-width: 760px;
+    background: #ffffff;
     border-radius: 16px;
     overflow: hidden;
     box-shadow: 0 20px 50px rgba(0, 0, 0, 0.12);
 }
 
 .card-cabecalho {
-    padding: 30px 40px;
+    padding: 28px 36px;
     background: linear-gradient(160deg, #1f6fe0, #1452b0);
-    color: #fff;
+    color: #ffffff;
 }
 
 .card-cabecalho h1 {
     font-size: 24px;
     font-weight: 700;
-    letter-spacing: 1px;
+    letter-spacing: 0.8px;
     text-transform: uppercase;
 }
 
 .card-subtitulo {
     margin-top: 8px;
     font-size: 13px;
-    opacity: 0.85;
+    opacity: 0.88;
 }
 
 .link-navegacao {
     display: inline-block;
-    margin-top: 10px;
-    color: #fff;
+    margin-top: 12px;
+    margin-right: 16px;
+    color: #ffffff;
     text-decoration: underline;
     font-size: 14px;
+    font-weight: 600;
     max-width: 100%;
     overflow-wrap: anywhere;
+}
+
+.link-navegacao:hover {
+    opacity: 0.85;
 }
 
 .card-corpo {
     display: flex;
     flex-direction: column;
-    gap: 32px;
+    gap: 28px;
     padding: 32px;
 }
 
@@ -76,38 +84,68 @@ body {
     margin-bottom: 14px;
 }
 
+/* Formulários */
 .form-categoria {
     display: flex;
     gap: 12px;
 }
 
+#form-produto,
+#form-cliente {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    align-items: center;
+}
+
 .form-categoria input,
-.input-edicao,
-#form-produto input {
+#form-produto input,
+#form-cliente input,
+.input-edicao {
     flex: 1;
+    width: 100%;
     min-width: 0;
-    padding: 12px 18px;
+    padding: 12px 16px;
     border: 1px solid #dde3ec;
     border-radius: 999px;
     font-size: 14px;
+    background: #ffffff;
+    color: #1a1a1a;
     outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 .form-categoria input:focus,
-.input-edicao:focus,
-#form-produto input:focus {
+#form-produto input:focus,
+#form-cliente input:focus,
+.input-edicao:focus {
     border-color: #1f6fe0;
     box-shadow: 0 0 0 3px rgba(31, 111, 224, 0.15);
+}
+
+.input-edicao {
+    border-radius: 8px;
+    padding: 9px 12px;
 }
 
 .buttonDiv {
     display: flex;
     gap: 8px;
+    flex-wrap: wrap;
 }
 
+#form-produto .buttonDiv,
+#form-cliente .buttonDiv {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+/* Mensagens */
 .mensagem {
-    margin-top: 10px;
+    margin-top: 12px;
     font-size: 13px;
+    font-weight: 600;
 }
 
 .mensagem:empty {
@@ -122,6 +160,7 @@ body {
     color: #1a8f5f;
 }
 
+/* Botões */
 .btn {
     border: none;
     border-radius: 999px;
@@ -130,18 +169,22 @@ body {
     font-weight: 700;
     letter-spacing: 0.3px;
     cursor: pointer;
-    transition: opacity 0.2s;
+    transition: opacity 0.2s, transform 0.1s;
     white-space: nowrap;
 }
 
 .btn:hover {
-    opacity: 0.85;
+    opacity: 0.88;
+}
+
+.btn:active {
+    transform: scale(0.98);
 }
 
 .btn-cadastrar,
 .btn-salvar {
     background: #2ecc8f;
-    color: #fff;
+    color: #ffffff;
     text-transform: uppercase;
 }
 
@@ -158,10 +201,14 @@ body {
 .btn-cancelar,
 .btn-limpar {
     background: #eef1f5;
-    color: #333;
+    color: #333333;
 }
 
-.lista-categorias {
+/* Listas de Categorias, Produtos e Clientes */
+.lista-categorias,
+#lista-categorias,
+#lista-produtos,
+#lista-clientes {
     list-style: none;
     display: flex;
     flex-direction: column;
@@ -171,88 +218,132 @@ body {
 .lista-vazia {
     list-style: none;
     color: #667085;
-    padding: 8px 0;
+    padding: 10px 4px;
+    font-size: 14px;
 }
 
-.categoria-item {
+.categoria-item,
+#lista-categorias li,
+#lista-produtos li,
+#lista-clientes li {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
     background: #f7f9fc;
-    border: 1px solid #eef1f5;
+    border: 1px solid #e6ebf2;
     border-radius: 12px;
-    padding: 12px 16px;
+    padding: 14px 16px;
 }
 
 .categoria-info {
-    overflow-wrap: anywhere;
-}
-
-.categoria-acoes {
-    display: flex;
-    gap: 8px;
-}
-
-.categoria-item-edicao .input-edicao {
-    border-radius: 8px;
-}
-
-#form-produto {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-    align-items: center;
-}
-
-#form-produto .buttonDiv {
-    grid-column: 1 / -1;
-    display: flex;
-    gap: 10px;
-    justify-content: flex-end;
-}
-
-#lista-produtos .categoria-item {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-}
-
-#lista-produtos .categoria-info {
     flex: 1 1 260px;
     line-height: 1.5;
     overflow-wrap: anywhere;
 }
 
-#lista-produtos .categoria-acoes {
+.categoria-acoes {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
     flex-shrink: 0;
 }
 
-#lista-produtos .categoria-item-edicao {
+.categoria-item-edicao {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
 }
 
-#lista-produtos .categoria-item-edicao .input-edicao {
-    width: 100%;
-    min-width: 0;
-}
-
-#lista-produtos .categoria-item-edicao .categoria-acoes {
+.categoria-item-edicao .categoria-acoes {
     grid-column: 1 / -1;
     justify-content: flex-end;
 }
 
+/* Tabelas HTML (<table>, <thead>, <tbody>, <tr>, <th>, <td>) */
+.tabela-dados,
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #ffffff;
+    border: 1px solid #e6ebf2;
+    border-radius: 12px;
+    overflow: hidden;
+    font-size: 14px;
+}
+
+.tabela-dados th,
+.tabela-dados td,
+table th,
+table td {
+    text-align: left;
+    padding: 12px 14px;
+    border-bottom: 1px solid #eef1f5;
+    overflow-wrap: anywhere;
+}
+
+.tabela-dados th,
+table th {
+    background: #f7f9fc;
+    color: #1452b0;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+}
+
+.tabela-dados tbody tr:last-child td,
+table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.tabela-dados tbody tr:hover,
+table tbody tr:hover {
+    background: #f7f9fc;
+}
+
+/* Responsividade */
 @media (max-width: 600px) {
     #form-produto,
-    #lista-produtos .categoria-item-edicao {
+    #form-cliente,
+    .categoria-item-edicao {
         grid-template-columns: 1fr;
+    }
+
+    .tabela-dados,
+    .tabela-dados thead,
+    .tabela-dados tbody,
+    .tabela-dados th,
+    .tabela-dados td,
+    .tabela-dados tr,
+    table,
+    thead,
+    tbody,
+    th,
+    td,
+    tr {
+        display: block;
+    }
+
+    .tabela-dados thead,
+    table thead {
+        display: none;
+    }
+
+    .tabela-dados tr,
+    table tr {
+        margin-bottom: 12px;
+        border: 1px solid #e6ebf2;
+        border-radius: 12px;
+        padding: 10px 12px;
+        background: #f7f9fc;
+    }
+
+    .tabela-dados td,
+    table td {
+        border-bottom: none;
+        padding: 6px 4px;
     }
 }
 
@@ -263,27 +354,18 @@ body {
 
     .card-cabecalho,
     .card-corpo {
-        padding: 24px;
+        padding: 22px;
     }
 
     .form-categoria {
         flex-direction: column;
     }
 
-    .buttonDiv {
-        flex-wrap: wrap;
-    }
-
-    .categoria-item {
+    .categoria-item,
+    #lista-categorias li,
+    #lista-produtos li,
+    #lista-clientes li {
         align-items: flex-start;
         flex-direction: column;
-    }
-
-    .categoria-item-edicao {
-        flex-direction: column;
-    }
-
-    .categoria-item-edicao .input-edicao {
-        width: 100%;
     }
 }

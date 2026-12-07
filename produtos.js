@@ -20,25 +20,10 @@ function escaparHTML(valor) {
         .replace(/'/g, '&#39;')
 }
 
-function formatarData(data) {
-    if (!data) return '-'
-    const parteData = String(data).split('T')[0]
-    const [ano, mes, dia] = parteData.split('-')
-    return ano && mes && dia ? `${dia}/${mes}/${ano}` : parteData
-}
-
-function paraInputDate(data) {
-    if (!data) return ''
-    return String(data).split('T')[0]
-}
-
 function formatarPreco(valor) {
     const numero = Number(valor)
-    if (Number.isNaN(numero)) return '0,00'
-    return numero.toLocaleString('pt-BR', {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-    })
+    if (Number.isNaN(numero)) return escaparHTML(valor)
+    return numero.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 }
 
 async function lerRespostaJSON(resposta) {
@@ -54,13 +39,16 @@ async function lerRespostaJSON(resposta) {
 function validarCamposProduto({ nome, validade, preco, descricao }) {
     const nomeLimpo = String(nome || '').trim()
     const validadeLimpa = String(validade || '').trim()
-    const precoNumero = Number(preco)
+    const precoLimpo = String(preco ?? '').trim().replace(',', '.')
+    const precoNumero = Number(precoLimpo)
     const descricaoLimpa = String(descricao || '').trim()
 
     if (!nomeLimpo) return { erro: 'Informe o nome do produto.' }
-    if (!validadeLimpa) return { erro: 'Informe a validade.' }
-    if (Number.isNaN(precoNumero) || precoNumero < 0) return { erro: 'Informe um preço válido.' }
-    if (!descricaoLimpa) return { erro: 'Informe a descrição.' }
+    if (!validadeLimpa) return { erro: 'Informe a validade do produto.' }
+    if (precoLimpo === '' || Number.isNaN(precoNumero) || precoNumero < 0) {
+        return { erro: 'Informe um preço válido.' }
+    }
+    if (!descricaoLimpa) return { erro: 'Informe a descrição do produto.' }
 
     return {
         dados: {
@@ -108,9 +96,9 @@ function criarItemVisualizacao(produto) {
     const info = document.createElement('div')
     info.className = 'categoria-info'
     info.innerHTML = `
-        <strong>#${escaparHTML(produto.id_produto)} — ${escaparHTML(produto.nome)}</strong><br>
-        <span>Validade: ${escaparHTML(formatarData(produto.validade))}</span> ·
-        <span>Preço: R$ ${escaparHTML(formatarPreco(produto.preco))}</span><br>
+        <strong>#${escaparHTML(produto.id_produto)} — ${escaparHTML(produto.nome)}</strong> ·
+        <span>${formatarPreco(produto.preco)}</span><br>
+        <span>Validade: ${escaparHTML(produto.validade)}</span><br>
         <span>Descrição: ${escaparHTML(produto.descricao)}</span>
     `
 
@@ -145,13 +133,12 @@ function criarItemEdicao(produto) {
     inputNome.value = produto.nome || ''
     inputNome.className = 'input-edicao'
     inputNome.placeholder = 'Nome do produto'
-    inputNome.setAttribute('aria-label', 'Nome do produto')
 
     const inputValidade = document.createElement('input')
-    inputValidade.type = 'date'
-    inputValidade.value = paraInputDate(produto.validade)
+    inputValidade.type = 'text'
+    inputValidade.value = produto.validade || ''
     inputValidade.className = 'input-edicao'
-    inputValidade.setAttribute('aria-label', 'Validade do produto')
+    inputValidade.placeholder = 'Validade'
 
     const inputPreco = document.createElement('input')
     inputPreco.type = 'number'
@@ -160,14 +147,12 @@ function criarItemEdicao(produto) {
     inputPreco.value = produto.preco ?? ''
     inputPreco.className = 'input-edicao'
     inputPreco.placeholder = 'Preço'
-    inputPreco.setAttribute('aria-label', 'Preço do produto')
 
     const inputDescricao = document.createElement('input')
     inputDescricao.type = 'text'
     inputDescricao.value = produto.descricao || ''
     inputDescricao.className = 'input-edicao'
-    inputDescricao.placeholder = 'Descrição do produto'
-    inputDescricao.setAttribute('aria-label', 'Descrição do produto')
+    inputDescricao.placeholder = 'Descrição'
 
     const salvarEdicao = () => {
         editarProduto(produto.id_produto, {

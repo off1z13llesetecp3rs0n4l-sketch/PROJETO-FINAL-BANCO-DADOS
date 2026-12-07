@@ -11,6 +11,8 @@
                     "style.css",
                     "produtos.html",
                     "produtos.js",
+                    "clientes.html",
+                    "clientes.js",
                     "script_db_quantum.js"
                 ]
             }
