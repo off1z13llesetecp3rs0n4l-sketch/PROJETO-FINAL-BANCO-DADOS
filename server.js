@@ -7,7 +7,7 @@ const path = require('path')
 const { executarQueryNeon } = require('./script_db_quantum.js')
 
 const PORTA = process.env.PORT || 3001
-const LIMITE_TELEFONE = 14
+const LIMITE_TELEFONE = 15
 const LIMITE_CPF = 14
 
 function cpfValido(valor) {
@@ -32,6 +32,11 @@ function cpfValido(valor) {
     if (resto !== Number(cpf[10])) return false
 
     return true
+}
+
+function telefoneBrasilValido(valor) {
+    const digitos = String(valor || '').replace(/\D/g, '')
+    return digitos.length === 10 || digitos.length === 11
 }
 
 const arquivos = {
@@ -226,6 +231,9 @@ const servidor = http.createServer(async (req, res) => {
         if (telefone.length > LIMITE_TELEFONE) {
             return responderJSON(res, 400, { erro: `O telefone não pode exceder ${LIMITE_TELEFONE} caracteres` })
         }
+        if (!telefoneBrasilValido(telefone)) {
+            return responderJSON(res, 400, { erro: 'Telefone inválido' })
+        }
         if (!cpf) return responderJSON(res, 400, { erro: 'Informe o CPF do cliente' })
         if (cpf.length > LIMITE_CPF) {
             return responderJSON(res, 400, { erro: `O CPF não pode exceder ${LIMITE_CPF} caracteres` })
@@ -256,6 +264,9 @@ const servidor = http.createServer(async (req, res) => {
         if (!telefone) return responderJSON(res, 400, { erro: 'Informe o telefone do cliente' })
         if (telefone.length > LIMITE_TELEFONE) {
             return responderJSON(res, 400, { erro: `O telefone não pode exceder ${LIMITE_TELEFONE} caracteres` })
+        }
+        if (!telefoneBrasilValido(telefone)) {
+            return responderJSON(res, 400, { erro: 'Telefone inválido' })
         }
         if (!cpf) return responderJSON(res, 400, { erro: 'Informe o CPF do cliente' })
         if (cpf.length > LIMITE_CPF) {

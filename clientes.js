@@ -8,7 +8,7 @@ const avisoTelefone = document.getElementById('aviso-telefone')
 const avisoCpf = document.getElementById('aviso-cpf')
 const mensagem = document.getElementById('mensagem')
 
-const LIMITE_TELEFONE = 14
+const LIMITE_TELEFONE = 15
 const LIMITE_CPF = 14
 
 let clientes = []
@@ -34,15 +34,17 @@ async function lerRespostaJSON(resposta) {
 }
 
 function formatarTelefone(valor) {
-    const digitos = String(valor || '').replace(/\D/g, '').slice(0, 10)
+    const digitos = String(valor || '').replace(/\D/g, '').slice(0, 11)
     if (!digitos) return ''
 
     let formatado = `(${digitos.slice(0, 2)}`
     if (digitos.length >= 3) {
-        formatado += `) ${digitos.slice(2, 6)}`
-    }
-    if (digitos.length >= 7) {
-        formatado += `-${digitos.slice(6, 10)}`
+        const meio = digitos.length > 10 ? digitos.slice(2, 7) : digitos.slice(2, 6)
+        const fim = digitos.length > 10 ? digitos.slice(7, 11) : digitos.slice(6, 10)
+        formatado += `) ${meio}`
+        if (fim.length > 0) {
+            formatado += `-${fim}`
+        }
     }
 
     return formatado.slice(0, LIMITE_TELEFONE)
@@ -93,7 +95,7 @@ function cpfValido(valor) {
 function atualizarAvisoTelefone(valor, destino = avisoTelefone) {
     if (!destino) return
     const texto = String(valor || '')
-    if (texto.length >= LIMITE_TELEFONE) {
+    if (texto.length > LIMITE_TELEFONE) {
         destino.textContent = `O telefone não pode exceder ${LIMITE_TELEFONE} caracteres.`
         destino.className = 'mensagem mensagem-erro'
     } else {
