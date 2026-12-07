@@ -1,12 +1,13 @@
-// Este arquivo roda no navegador. O navegador conversa com o server.js
-// pelas rotas /api; a senha do banco nunca é enviada para o navegador.
 const lista = document.getElementById('lista-clientes')
 const formulario = document.getElementById('form-cliente')
 const campoNome = document.getElementById('nome')
 const campoEmail = document.getElementById('email')
 const campoTelefone = document.getElementById('telefone')
 const campoCpf = document.getElementById('cpf')
+const avisoTelefone = document.getElementById('aviso-telefone')
 const mensagem = document.getElementById('mensagem')
+
+const LIMITE_TELEFONE = 17
 
 let clientes = []
 let idEmEdicao = null
@@ -30,6 +31,18 @@ async function lerRespostaJSON(resposta) {
     }
 }
 
+function atualizarAvisoTelefone(valor, destino = avisoTelefone) {
+    if (!destino) return
+    const texto = String(valor || '')
+    if (texto.length >= LIMITE_TELEFONE) {
+        destino.textContent = `O telefone não pode exceder ${LIMITE_TELEFONE} caracteres.`
+        destino.className = 'mensagem mensagem-erro'
+    } else {
+        destino.textContent = ''
+        destino.className = 'mensagem'
+    }
+}
+
 function validarCamposCliente({ nome, email, telefone, cpf }) {
     const nomeLimpo = String(nome || '').trim()
     const emailLimpo = String(email || '').trim()
@@ -39,6 +52,9 @@ function validarCamposCliente({ nome, email, telefone, cpf }) {
     if (!nomeLimpo) return { erro: 'Informe o nome do cliente.' }
     if (!emailLimpo) return { erro: 'Informe o e-mail do cliente.' }
     if (!telefoneLimpo) return { erro: 'Informe o telefone do cliente.' }
+    if (telefoneLimpo.length > LIMITE_TELEFONE) {
+        return { erro: `O telefone não pode exceder ${LIMITE_TELEFONE} caracteres.` }
+    }
     if (!cpfLimpo) return { erro: 'Informe o CPF do cliente.' }
 
     return {
@@ -134,8 +150,17 @@ function criarItemEdicao(cliente) {
     const inputTelefone = document.createElement('input')
     inputTelefone.type = 'text'
     inputTelefone.value = cliente.telefone || ''
+    inputTelefone.maxLength = LIMITE_TELEFONE
     inputTelefone.className = 'input-edicao'
-    inputTelefone.placeholder = 'Telefone'
+    inputTelefone.placeholder = `Telefone (máx. ${LIMITE_TELEFONE})`
+
+    const avisoEdicao = document.createElement('small')
+    avisoEdicao.className = 'mensagem'
+    atualizarAvisoTelefone(inputTelefone.value, avisoEdicao)
+
+    inputTelefone.addEventListener('input', () => {
+        atualizarAvisoTelefone(inputTelefone.value, avisoEdicao)
+    })
 
     const inputCpf = document.createElement('input')
     inputCpf.type = 'text'
@@ -184,7 +209,7 @@ function criarItemEdicao(cliente) {
     const acoes = document.createElement('div')
     acoes.className = 'categoria-acoes'
     acoes.append(btnSalvar, btnCancelar)
-    item.append(inputNome, inputEmail, inputTelefone, inputCpf, acoes)
+    item.append(inputNome, inputEmail, inputTelefone, avisoEdicao, inputCpf, acoes)
     inputNome.focus()
     return item
 }
@@ -223,6 +248,12 @@ async function excluirCliente(id) {
     }
 }
 
+if (campoTelefone) {
+    campoTelefone.addEventListener('input', () => {
+        atualizarAvisoTelefone(campoTelefone.value, avisoTelefone)
+    })
+}
+
 if (formulario) {
     formulario.addEventListener('submit', async (evento) => {
         evento.preventDefault()
@@ -244,13 +275,17 @@ if (formulario) {
             if (!resposta.ok) throw new Error(dados.erro || 'Não foi possível cadastrar')
             mostrarMensagem(`Cliente "${dados.nome || validacao.dados.nome}" cadastrado!`)
             formulario.reset()
+            atualizarAvisoTelefone('', avisoTelefone)
             await carregarClientes()
         } catch (erro) {
             mostrarMensagem(`Erro: ${erro.message}`, 'erro')
         }
     })
 
-    formulario.addEventListener('reset', () => mostrarMensagem(''))
+    formulario.addEventListener('reset', () => {
+        atualizarAvisoTelefone('', avisoTelefone)
+        mostrarMensagem('')
+    })
 }
 
 function mostrarMensagem(texto, tipo = 'sucesso') {

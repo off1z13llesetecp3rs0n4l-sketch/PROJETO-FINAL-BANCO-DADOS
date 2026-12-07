@@ -7,6 +7,7 @@ const path = require('path')
 const { executarQueryNeon } = require('./script_db_quantum.js')
 
 const PORTA = process.env.PORT || 3001
+const LIMITE_TELEFONE = 17
 
 const arquivos = {
     '/': { arquivo: 'index.html', tipo: 'text/html; charset=utf-8' },
@@ -197,6 +198,9 @@ const servidor = http.createServer(async (req, res) => {
         if (!nome) return responderJSON(res, 400, { erro: 'Informe o nome do cliente' })
         if (!email) return responderJSON(res, 400, { erro: 'Informe o e-mail do cliente' })
         if (!telefone) return responderJSON(res, 400, { erro: 'Informe o telefone do cliente' })
+        if (telefone.length > LIMITE_TELEFONE) {
+            return responderJSON(res, 400, { erro: `O telefone não pode exceder ${LIMITE_TELEFONE} caracteres` })
+        }
         if (!cpf) return responderJSON(res, 400, { erro: 'Informe o CPF do cliente' })
 
         const linhas = await executarQueryNeon(
@@ -221,6 +225,9 @@ const servidor = http.createServer(async (req, res) => {
         if (!nome) return responderJSON(res, 400, { erro: 'Informe o nome do cliente' })
         if (!email) return responderJSON(res, 400, { erro: 'Informe o e-mail do cliente' })
         if (!telefone) return responderJSON(res, 400, { erro: 'Informe o telefone do cliente' })
+        if (telefone.length > LIMITE_TELEFONE) {
+            return responderJSON(res, 400, { erro: `O telefone não pode exceder ${LIMITE_TELEFONE} caracteres` })
+        }
         if (!cpf) return responderJSON(res, 400, { erro: 'Informe o CPF do cliente' })
 
         const linhas = await executarQueryNeon(
