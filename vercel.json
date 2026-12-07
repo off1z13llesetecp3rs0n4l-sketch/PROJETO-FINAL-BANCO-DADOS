@@ -5,13 +5,21 @@
             "src": "server.js",
             "use": "@vercel/node",
             "config": {
-                "includeFiles":["index.html", "app.js","style.css"]
+                "includeFiles": [
+                    "index.html",
+                    "app.js",
+                    "style.css",
+                    "produtos.html",
+                    "produtos.js",
+                    "script_db_quantum.js"
+                ]
             }
         }
     ],
     "routes": [
         {
-            "src": "/(.*)","dest": "/server.js"
+            "src": "/(.*)",
+            "dest": "/server.js"
         }
     ]
 }
